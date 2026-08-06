@@ -16,6 +16,7 @@ Official workflow templates: [n8n.io/creators/peturgeorgievv](https://n8n.io/cre
 ## Features
 
 - 🚀 **Multi-Platform Support**: 11 platforms — Facebook, Instagram, TikTok, Twitter/X, LinkedIn, YouTube, Threads, Pinterest, Bluesky, Telegram, Google Business Profile
+- 💬 **Comments Inbox**: Read, reply, moderate (hide/unhide/delete), and triage comments from TikTok, Instagram, Facebook Pages, and Threads
 - 📸 **Media Management**: Upload images and videos with pre-signed S3 URLs
 - 📅 **Advanced Scheduling**: Schedule posts using UTC timestamps (ISO 8601 format)
 - 🎯 **Platform-Specific Controls**: Reels, Stories, Shorts, Carousels, Drafts
@@ -71,6 +72,62 @@ Generate pre-signed S3 URLs for uploading media files.
 1. Use this operation to get S3 upload URLs
 2. Upload your files directly to S3 using the signed URLs
 3. Use the returned `key` in your social posts
+
+---
+
+### 💬 Inbox Resource
+
+Comments on your posts across TikTok (Business connections), Instagram, Facebook Pages, and Threads — in one inbox. Comments only (no DMs). Each conversation carries server-computed reply capability fields: `canReply`, `maxReplyLength`, `windowState`, `disabledReason` — act on these instead of hardcoding platform rules.
+
+#### Get Many Conversations
+Query comment conversations with filters (platforms, accounts, statuses, unread only, assignee) and pagination.
+
+**Rate limit:** 300 requests per hour
+
+#### Get Conversation
+Fetch one conversation by ID, including its reply capability fields.
+
+**Rate limit:** 300 requests per hour
+
+#### Get Many Items
+List the comments and replies of a conversation (oldest first by default; set Order to Descending for newest first).
+
+**Rate limit:** 300 requests per hour
+
+#### Get Unread Count
+Returns `{ "unreadCount": n }` for the workspace.
+
+**Rate limit:** 300 requests per hour
+
+#### Reply
+Reply publicly to a comment. Per-platform length limits are enforced server-side — check the conversation's `maxReplyLength`. Supports an optional idempotency key for safe retries.
+
+**Rate limit:** 150 per minute, 350 per day
+
+#### Send Private Reply
+Instagram only: exactly one private reply per comment, within 7 days of the comment — it arrives as a direct message (may land in Message Requests).
+
+**Rate limit:** 100 per minute, 300 per day
+
+#### Set Item State
+Hide, unhide, or delete a comment. **Delete removes the comment on the platform as well — it cannot be undone.**
+
+**Rate limit:** 200 requests per hour
+
+#### Mark Conversation Read
+Mark a conversation as read (the web app does this automatically when a thread is opened).
+
+**Rate limit:** 600 requests per hour
+
+#### Set Conversation Status
+Open, snooze, or close a conversation.
+
+**Rate limit:** 200 requests per hour
+
+#### Assign Conversation
+Assign the conversation to a workspace user by ID; leave the assignee empty to unassign.
+
+**Rate limit:** 200 requests per hour
 
 ---
 

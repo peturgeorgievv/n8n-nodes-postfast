@@ -49,6 +49,11 @@ export class PostFast implements INodeType {
 						description: 'Manage file uploads',
 					},
 					{
+						name: 'Inbox',
+						value: 'inbox',
+						description: 'Manage the social comments inbox (comments on your posts across TikTok, Instagram, Facebook Pages, and Threads)',
+					},
+					{
 						name: 'Social Account',
 						value: 'socialAccount',
 						description: 'Manage social media accounts',
@@ -82,6 +87,82 @@ export class PostFast implements INodeType {
 					},
 				],
 				default: 'getUploadUrl',
+			},
+
+			// Inbox Operations
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+					},
+				},
+				options: [
+					{
+						name: 'Assign Conversation',
+						value: 'assignConversation',
+						description: 'Assign a conversation to a workspace member, or unassign it',
+						action: 'Assign a conversation',
+					},
+					{
+						name: 'Get Conversation',
+						value: 'getConversation',
+						description: 'Get one conversation including its reply capability (canReply, maxReplyLength, windowState, disabledReason)',
+						action: 'Get a conversation',
+					},
+					{
+						name: 'Get Many Conversations',
+						value: 'getManyConversations',
+						description: 'Get many comment conversations across connected accounts',
+						action: 'Get many conversations',
+					},
+					{
+						name: 'Get Many Items',
+						value: 'getManyItems',
+						description: 'Get the comments and replies of a conversation',
+						action: 'Get many conversation items',
+					},
+					{
+						name: 'Get Unread Count',
+						value: 'getUnreadCount',
+						description: 'Get the workspace unread conversation count',
+						action: 'Get unread count',
+					},
+					{
+						name: 'Mark Conversation Read',
+						value: 'markConversationRead',
+						description: 'Mark a conversation as read',
+						action: 'Mark a conversation read',
+					},
+					{
+						name: 'Reply',
+						value: 'reply',
+						description: 'Reply publicly to a comment',
+						action: 'Reply to a comment',
+					},
+					{
+						name: 'Send Private Reply',
+						value: 'sendPrivateReply',
+						description: 'Send an Instagram private reply to a comment (arrives as a direct message)',
+						action: 'Send a private reply',
+					},
+					{
+						name: 'Set Conversation Status',
+						value: 'setConversationStatus',
+						description: 'Open, snooze, or close a conversation',
+						action: 'Set conversation status',
+					},
+					{
+						name: 'Set Item State',
+						value: 'setItemState',
+						description: 'Hide, unhide, or delete a comment. Delete removes it on the platform — irreversible.',
+						action: 'Set item state',
+					},
+				],
+				default: 'getManyConversations',
 			},
 
 			// Social Account Operations
@@ -245,6 +326,374 @@ export class PostFast implements INodeType {
 					},
 				},
 				description: 'Number of upload URLs to generate (max 8). Video and document content types only allow a count of 1 per request.',
+			},
+
+			// ===========================
+			// Inbox: shared IDs
+			// ===========================
+			{
+				displayName: 'Conversation ID',
+				name: 'conversationId',
+				type: 'string',
+				required: true,
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: [
+							'assignConversation',
+							'getConversation',
+							'getManyItems',
+							'markConversationRead',
+							'setConversationStatus',
+						],
+					},
+				},
+				default: '',
+				description: 'ID of the inbox conversation (get from Inbox > Get Many Conversations)',
+				placeholder: '550e8400-e29b-41d4-a716-446655440001',
+			},
+			{
+				displayName: 'Item ID',
+				name: 'itemId',
+				type: 'string',
+				required: true,
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['reply', 'sendPrivateReply', 'setItemState'],
+					},
+				},
+				default: '',
+				description: 'ID of the inbox item (comment) — get from Inbox > Get Many Items',
+				placeholder: '550e8400-e29b-41d4-a716-446655440001',
+			},
+
+			// ===========================
+			// Inbox: Get Many Conversations
+			// ===========================
+			{
+				displayName: 'Return All',
+				name: 'returnAll',
+				type: 'boolean',
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyConversations'],
+					},
+				},
+				default: false,
+				description: 'Whether to return all results or only up to a given limit',
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyConversations'],
+						returnAll: [false],
+					},
+				},
+				typeOptions: {
+					minValue: 1,
+					maxValue: 50,
+				},
+				default: 50,
+				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Filters',
+				name: 'conversationFilters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyConversations'],
+					},
+				},
+				options: [
+					{
+						displayName: 'Assigned To User ID',
+						name: 'assignedToUserId',
+						type: 'string',
+						default: '',
+						description: 'Only conversations assigned to this workspace user ID',
+					},
+					{
+						displayName: 'Page',
+						name: 'page',
+						type: 'number',
+						default: 0,
+						description: 'Page number for pagination (0-based)',
+					},
+					{
+						displayName: 'Platforms',
+						name: 'platforms',
+						type: 'multiOptions',
+						options: [
+							{
+								name: 'Facebook',
+								value: 'FACEBOOK',
+							},
+							{
+								name: 'Instagram',
+								value: 'INSTAGRAM',
+							},
+							{
+								name: 'Threads',
+								value: 'THREADS',
+							},
+							{
+								name: 'TikTok',
+								value: 'TIKTOK',
+							},
+						],
+						default: [],
+						description: 'Filter by platform. The inbox covers comments on TikTok (Business connections), Instagram, Facebook Pages, and Threads.',
+					},
+					{
+						displayName: 'Social Media Account IDs',
+						name: 'socialMediaIds',
+						type: 'string',
+						default: '',
+						description: 'Comma-separated UUIDs to filter by specific connected accounts',
+						placeholder: '550e8400-e29b-41d4-a716-446655440001,550e8400-e29b-41d4-a716-446655440002',
+					},
+					{
+						displayName: 'Statuses',
+						name: 'statuses',
+						type: 'multiOptions',
+						options: [
+							{
+								name: 'Closed',
+								value: 'CLOSED',
+							},
+							{
+								name: 'Open',
+								value: 'OPEN',
+							},
+							{
+								name: 'Snoozed',
+								value: 'SNOOZED',
+							},
+						],
+						default: [],
+						description: 'Filter by conversation status',
+					},
+					{
+						displayName: 'Unread Only',
+						name: 'unreadOnly',
+						type: 'boolean',
+						default: false,
+						description: 'Whether to return only conversations with unread items',
+					},
+				],
+			},
+
+			// ===========================
+			// Inbox: Get Many Items
+			// ===========================
+			{
+				displayName: 'Return All',
+				name: 'returnAll',
+				type: 'boolean',
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyItems'],
+					},
+				},
+				default: false,
+				description: 'Whether to return all results or only up to a given limit',
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyItems'],
+						returnAll: [false],
+					},
+				},
+				typeOptions: {
+					minValue: 1,
+					maxValue: 50,
+				},
+				default: 50,
+				description: 'Max number of results to return',
+			},
+			{
+				displayName: 'Options',
+				name: 'itemOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['getManyItems'],
+					},
+				},
+				options: [
+					{
+						displayName: 'Order',
+						name: 'order',
+						type: 'options',
+						options: [
+							{
+								name: 'Ascending',
+								value: 'ASC',
+								description: 'Oldest first (server default)',
+							},
+							{
+								name: 'Descending',
+								value: 'DESC',
+								description: 'Newest first',
+							},
+						],
+						default: 'ASC',
+						description: 'Sort order by the time the comment was created on the platform',
+					},
+					{
+						displayName: 'Page',
+						name: 'page',
+						type: 'number',
+						default: 0,
+						description: 'Page number for pagination (0-based)',
+					},
+				],
+			},
+
+			// ===========================
+			// Inbox: Reply / Send Private Reply
+			// ===========================
+			{
+				displayName: 'Text',
+				name: 'text',
+				type: 'string',
+				required: true,
+				typeOptions: {
+					rows: 3,
+				},
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['reply', 'sendPrivateReply'],
+					},
+				},
+				default: '',
+				description: 'The reply text. Check the conversation first: reply only when canReply is true and keep within its maxReplyLength — the per-platform limit is computed and enforced server-side (disabledReason says why replying is unavailable).',
+			},
+			{
+				displayName: 'Options',
+				name: 'replyOptions',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['reply', 'sendPrivateReply'],
+					},
+				},
+				options: [
+					{
+						displayName: 'Idempotency Key',
+						name: 'idempotencyKey',
+						type: 'string',
+						default: '',
+						description: 'Client-supplied key that makes retries safe — resending with the same key returns the original reply instead of posting twice',
+					},
+				],
+			},
+
+			// ===========================
+			// Inbox: Set Item State
+			// ===========================
+			{
+				displayName: 'Action',
+				name: 'stateAction',
+				type: 'options',
+				required: true,
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['setItemState'],
+					},
+				},
+				options: [
+					{
+						name: 'Delete',
+						value: 'DELETE',
+						description: 'Removes the comment on the platform as well — this cannot be undone',
+					},
+					{
+						name: 'Hide',
+						value: 'HIDE',
+						description: 'Hide the comment on the platform',
+					},
+					{
+						name: 'Unhide',
+						value: 'UNHIDE',
+						description: 'Make a hidden comment visible again',
+					},
+				],
+				default: 'HIDE',
+				description: 'Moderation action to apply to the comment',
+			},
+
+			// ===========================
+			// Inbox: Set Conversation Status
+			// ===========================
+			{
+				displayName: 'Status',
+				name: 'status',
+				type: 'options',
+				required: true,
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['setConversationStatus'],
+					},
+				},
+				options: [
+					{
+						name: 'Closed',
+						value: 'CLOSED',
+					},
+					{
+						name: 'Open',
+						value: 'OPEN',
+					},
+					{
+						name: 'Snoozed',
+						value: 'SNOOZED',
+					},
+				],
+				default: 'CLOSED',
+				description: 'New status for the conversation (Open reopens it)',
+			},
+
+			// ===========================
+			// Inbox: Assign Conversation
+			// ===========================
+			{
+				displayName: 'Assignee User ID',
+				name: 'assigneeUserId',
+				type: 'string',
+				displayOptions: {
+					show: {
+						resource: ['inbox'],
+						operation: ['assignConversation'],
+					},
+				},
+				default: '',
+				description: 'Workspace user ID to assign the conversation to. Leave empty to unassign.',
 			},
 
 			// ===========================
@@ -1069,6 +1518,165 @@ export class PostFast implements INodeType {
 							contentType,
 							count,
 						};
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					}
+				}
+
+				// ===========================
+				// Inbox Resource
+				// ===========================
+				else if (resource === 'inbox') {
+					if (operation === 'getManyConversations') {
+						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
+						const filters = this.getNodeParameter('conversationFilters', i) as IDataObject;
+
+						const qs: IDataObject = {};
+						qs.limit = returnAll ? 50 : (this.getNodeParameter('limit', i) as number);
+						qs.page = filters.page !== undefined ? filters.page : 0;
+
+						if (filters.platforms && Array.isArray(filters.platforms) && filters.platforms.length > 0) {
+							qs.platforms = filters.platforms.join(',');
+						}
+						if (filters.socialMediaIds) {
+							qs.socialMediaIds = filters.socialMediaIds;
+						}
+						if (filters.statuses && Array.isArray(filters.statuses) && filters.statuses.length > 0) {
+							qs.statuses = filters.statuses.join(',');
+						}
+						if (filters.unreadOnly) {
+							qs.unreadOnly = true;
+						}
+						if (filters.assignedToUserId) {
+							qs.assignedToUserId = filters.assignedToUserId;
+						}
+
+						options.url = `${baseUrl}/social-inbox/conversations`;
+						options.qs = qs;
+
+						if (returnAll) {
+							const allData: IDataObject[] = [];
+							let hasNextPage = true;
+							let currentPage = 0;
+
+							while (hasNextPage) {
+								(options.qs as IDataObject).page = currentPage;
+								const response = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+
+								if (response.data && Array.isArray(response.data)) {
+									allData.push(...response.data);
+								}
+
+								hasNextPage = response.pageInfo?.hasNextPage || false;
+								currentPage++;
+
+								// Safety limit to prevent infinite loops
+								if (currentPage > 100) break;
+							}
+
+							responseData = allData;
+						} else {
+							responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+							if (responseData.data) {
+								responseData = responseData.data;
+							}
+						}
+					} else if (operation === 'getConversation') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}`;
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'getManyItems') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+						const returnAll = this.getNodeParameter('returnAll', i) as boolean;
+						const itemOptions = this.getNodeParameter('itemOptions', i) as IDataObject;
+
+						const qs: IDataObject = {};
+						qs.limit = returnAll ? 50 : (this.getNodeParameter('limit', i) as number);
+						qs.page = itemOptions.page !== undefined ? itemOptions.page : 0;
+						if (itemOptions.order) {
+							qs.order = itemOptions.order;
+						}
+
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/items`;
+						options.qs = qs;
+
+						if (returnAll) {
+							const allData: IDataObject[] = [];
+							let hasNextPage = true;
+							let currentPage = 0;
+
+							while (hasNextPage) {
+								(options.qs as IDataObject).page = currentPage;
+								const response = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+
+								if (response.data && Array.isArray(response.data)) {
+									allData.push(...response.data);
+								}
+
+								hasNextPage = response.pageInfo?.hasNextPage || false;
+								currentPage++;
+
+								// Safety limit to prevent infinite loops
+								if (currentPage > 100) break;
+							}
+
+							responseData = allData;
+						} else {
+							responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+							if (responseData.data) {
+								responseData = responseData.data;
+							}
+						}
+					} else if (operation === 'getUnreadCount') {
+						options.url = `${baseUrl}/social-inbox/unread-count`;
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'reply' || operation === 'sendPrivateReply') {
+						const itemId = this.getNodeParameter('itemId', i) as string;
+						const text = this.getNodeParameter('text', i) as string;
+						const replyOptions = this.getNodeParameter('replyOptions', i) as IDataObject;
+
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/items/${itemId}/${operation === 'reply' ? 'reply' : 'private-reply'}`;
+						options.body = { text };
+						if (replyOptions.idempotencyKey) {
+							(options.body as IDataObject).idempotencyKey = replyOptions.idempotencyKey;
+						}
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'setItemState') {
+						const itemId = this.getNodeParameter('itemId', i) as string;
+						const action = this.getNodeParameter('stateAction', i) as string;
+
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/items/${itemId}/state`;
+						options.body = { action };
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'markConversationRead') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/read`;
+						options.body = {};
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'setConversationStatus') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+						const status = this.getNodeParameter('status', i) as string;
+
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/status`;
+						options.body = { status };
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'assignConversation') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+						const assigneeUserId = this.getNodeParameter('assigneeUserId', i) as string;
+
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/assign`;
+						// Empty body = unassign (assigneeUserId omitted).
+						options.body = assigneeUserId ? { assigneeUserId } : {};
 
 						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
 					}
