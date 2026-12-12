@@ -23,6 +23,7 @@
     "type": "git",
     "url": "https://github.com/peturgeorgievv/n8n-nodes-postfast"
   },
+  "homepage": "https://github.com/peturgeorgievv/n8n-nodes-postfast#readme",
   "main": "dist/index.js",
   "scripts": {
     "dev": "n8n-node dev",
