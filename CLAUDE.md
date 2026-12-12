@@ -23,8 +23,8 @@ n8n community node for the PostFast social media scheduling API (https://postfa.
 ## Resources & Operations
 - **File**: Get Upload URL (`POST /file/get-signed-upload-urls`)
 - **Inbox** (comments only — TikTok Business / Instagram / Facebook Pages / Threads): Get Many Conversations (`GET /social-inbox/conversations`), Get Conversation (`GET /social-inbox/conversations/:id`), Get Many Items (`GET /social-inbox/conversations/:id/items`), Get Unread Count (`GET /social-inbox/unread-count`), Reply (`POST /social-inbox/items/:id/reply`), Send Private Reply (`POST /social-inbox/items/:id/private-reply`), Set Item State (`POST /social-inbox/items/:id/state`), Mark Conversation Read (`POST /social-inbox/conversations/:id/read`), Set Conversation Status (`POST /social-inbox/conversations/:id/status`), Assign Conversation (`POST /social-inbox/conversations/:id/assign`)
-- **Social Account**: Get All (`GET /social-media/my-social-accounts`), Get Pinterest Boards (`GET /social-media/:id/pinterest-boards`), Get YouTube Playlists (`GET /social-media/:id/youtube-playlists`)
-- **Social Post**: Create (`POST /social-posts`), Get Many (`GET /social-posts`), Get Analytics (`GET /social-posts/analytics`), Delete (`DELETE /social-posts/:id`)
+- **Social Account**: Get All (`GET /social-media/my-social-accounts`), Get Pinterest Boards (`GET /social-media/:id/pinterest-boards`), Get YouTube Playlists (`GET /social-media/:id/youtube-playlists`), Get GBP Locations (`GET /social-media/:id/gbp-locations`), Get Follower History (`GET /social-media/:id/follower-history`), Get TikTok Sounds (`GET /social-media/:id/tiktok-sounds`), Search Places (`GET /social-media/search-places`), Generate Connect Link (`POST /social-media/connect-link`)
+- **Social Post**: Create (`POST /social-posts`), Get Many (`GET /social-posts`), Get Analytics (`GET /social-posts/analytics`), Delete (`DELETE /social-posts/:id`), Delete Many (`POST /social-posts/bulk-delete`)
 
 ## Before Committing
 1. `npm run build` must succeed
