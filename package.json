@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-postfast",
-  "version": "0.1.22",
+  "version": "0.1.23",
   "description": "n8n community node for PostFast social media scheduling API",
   "keywords": [
     "n8n-community-node-package",
@@ -23,6 +23,7 @@
     "type": "git",
     "url": "https://github.com/peturgeorgievv/n8n-nodes-postfast"
   },
+  "homepage": "https://github.com/peturgeorgievv/n8n-nodes-postfast#readme",
   "main": "dist/index.js",
   "scripts": {
     "dev": "n8n-node dev",
