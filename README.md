@@ -125,9 +125,14 @@ Open, snooze, or close a conversation.
 **Rate limit:** 360 per minute, 900 per 5 minutes, 3,600 per hour, 36,000 per day
 
 #### Assign Conversation
-Assign the conversation to a workspace user by ID; leave the assignee empty to unassign.
+Assign the conversation to a workspace user by ID.
 
 **Rate limit:** 360 per minute, 900 per 5 minutes, 3,600 per hour, 36,000 per day
+
+#### Unassign Conversation
+Remove the assignee from a conversation.
+
+**Rate limit:** shared with Assign Conversation
 
 ---
 
@@ -390,7 +395,7 @@ Limits are per endpoint and per workspace API key: every endpoint keeps its own 
 | Inbox: Reply, per connected account (across workspaces) | | 30 | none | 360 | 3,000 |
 | Inbox: Send Private Reply | `POST /social-inbox/items/:id/private-reply` | 120 | 180 | 360 | 1,800 |
 | Inbox: Set Item State | `POST /social-inbox/items/:id/state` | 72 | 180 | 1,200 | 12,000 |
-| Inbox: Set Conversation Status, Assign Conversation | `POST /social-inbox/conversations/:id/status`, `/assign` | 360 | 900 | 3,600 | 36,000 |
+| Inbox: Set Conversation Status, Assign Conversation, Unassign Conversation | `POST /social-inbox/conversations/:id/status`, `/assign` | 360 | 900 | 3,600 | 36,000 |
 | Social Account: Get Many | `GET /social-media/my-social-accounts` | 216 | 540 | 3,780 | 37,800 |
 | Social Account: Get Pinterest Boards, Get YouTube Playlists, Get GBP Locations | `GET /social-media/:id/pinterest-boards`, `/youtube-playlists`, `/gbp-locations` | 72 | 180 | 990 | 9,900 |
 | Social Account: Get Follower History | `GET /social-media/:id/follower-history` | 72 | 180 | 2,160 | 21,600 |

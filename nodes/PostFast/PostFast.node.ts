@@ -295,7 +295,7 @@ export class PostFast implements INodeType {
 					{
 						name: 'Assign Conversation',
 						value: 'assignConversation',
-						description: 'Assign a conversation to a workspace member, or unassign it',
+						description: 'Assign a conversation to a workspace member',
 						action: 'Assign a conversation',
 					},
 					{
@@ -351,6 +351,12 @@ export class PostFast implements INodeType {
 						value: 'setItemState',
 						description: 'Hide, unhide, or delete a comment. Delete removes it on the platform — irreversible.',
 						action: 'Set item state',
+					},
+					{
+						name: 'Unassign Conversation',
+						value: 'unassignConversation',
+						description: 'Remove the assignee from a conversation',
+						action: 'Unassign a conversation',
 					},
 				],
 				default: 'getManyConversations',
@@ -549,6 +555,7 @@ export class PostFast implements INodeType {
 				displayName: 'Count',
 				name: 'count',
 				type: 'number',
+				required: true,
 				default: 1,
 				typeOptions: {
 					minValue: 1,
@@ -580,6 +587,7 @@ export class PostFast implements INodeType {
 							'getManyItems',
 							'markConversationRead',
 							'setConversationStatus',
+							'unassignConversation',
 						],
 					},
 				},
@@ -921,6 +929,7 @@ export class PostFast implements INodeType {
 				displayName: 'Assignee User ID',
 				name: 'assigneeUserId',
 				type: 'string',
+				required: true,
 				displayOptions: {
 					show: {
 						resource: ['inbox'],
@@ -928,7 +937,7 @@ export class PostFast implements INodeType {
 					},
 				},
 				default: '',
-				description: 'Workspace user ID to assign the conversation to. Leave empty to unassign.',
+				description: 'ID of the workspace user to assign the conversation to. To remove the assignee, use Unassign Conversation.',
 			},
 
 			// ===========================
@@ -1262,6 +1271,7 @@ export class PostFast implements INodeType {
 				displayName: 'Status',
 				name: 'status',
 				type: 'options',
+				required: true,
 				displayOptions: {
 					show: {
 						resource: ['socialPost'],
@@ -1285,6 +1295,7 @@ export class PostFast implements INodeType {
 				displayName: 'Approval Status',
 				name: 'approvalStatus',
 				type: 'options',
+				required: true,
 				displayOptions: {
 					show: {
 						resource: ['socialPost'],
@@ -2637,12 +2648,28 @@ export class PostFast implements INodeType {
 						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
 					} else if (operation === 'assignConversation') {
 						const conversationId = this.getNodeParameter('conversationId', i) as string;
-						const assigneeUserId = this.getNodeParameter('assigneeUserId', i) as string;
+						const assigneeUserId = String(this.getNodeParameter('assigneeUserId', i) ?? '').trim();
+						// An empty assignee would unassign: that is Unassign Conversation's job
+						if (!assigneeUserId) {
+							throw new NodeOperationError(
+								this.getNode(),
+								'Assignee User ID is empty. To remove the assignee, use Unassign Conversation.',
+								{ itemIndex: i },
+							);
+						}
 
 						options.method = 'POST';
 						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/assign`;
-						// Empty body = unassign (assigneeUserId omitted).
-						options.body = assigneeUserId ? { assigneeUserId } : {};
+						options.body = { assigneeUserId };
+
+						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
+					} else if (operation === 'unassignConversation') {
+						const conversationId = this.getNodeParameter('conversationId', i) as string;
+
+						// The API unassigns when no assignee is sent
+						options.method = 'POST';
+						options.url = `${baseUrl}/social-inbox/conversations/${conversationId}/assign`;
+						options.body = {};
 
 						responseData = await this.helpers.httpRequestWithAuthentication.call(this, 'postFastApi', options);
 					}
