@@ -1,12 +1,12 @@
 # n8n-nodes-postfast
 
-This is an n8n community node for [PostFast](https://postfa.st) - a comprehensive social media management and scheduling platform. It allows you to create, manage, and schedule posts across multiple social media channels directly from your n8n workflows.
+This is the official n8n node of PostFast, published by the company behind [postfa.st](https://postfa.st). PostFast is a comprehensive social media management and scheduling platform, and the node allows you to create, manage, and schedule posts across multiple social media channels directly from your n8n workflows.
 
 **Node Name in n8n:** PostFast - Social Media Management
 
 ## Verified n8n Community Node
 
-PostFast is a [verified community node](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes) — reviewed by n8n and installable directly from the nodes panel, including on n8n Cloud.
+This is PostFast's official node and a [verified community node](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes): reviewed by n8n and installable directly from the nodes panel, including on n8n Cloud.
 
 - **n8n Cloud**: search for "PostFast" in the nodes panel and install it from the **More from the community** section (instance owners can toggle verified community nodes in the Cloud Admin Panel)
 - **Self-hosted**: **Settings** > **Community Nodes** > **Install** > `n8n-nodes-postfast`
